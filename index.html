@@ -1,0 +1,1459 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Политика обработки персональных данных – Boikommerce</title>
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://boikommerce.ru/privacy">
+
+<style>/* ЕДИНЫЙ ИСТОЧНИК ТОКЕНОВ ПРОДУКТА.
+ *
+ * Отсюда берут цвета, размеры и радиусы ВСЕ страницы: кабинет
+ * (/app/), лендинг (/) и страница входа (/login). До 01.09 палитра
+ * жила в трёх местах, а страница входа вообще держала цвета
+ * захардкоженными – комментарий рядом при этом обещал «те же токены».
+ *
+ * Правило: новый цвет объявляется ЗДЕСЬ и нигде больше. Второе имя
+ * того же значения или цвет, вписанный прямо в правило, роняют
+ * архитектурный тест `test_design_tokens.py` – комментарий защитой не
+ * является, это уже проверено на практике.
+ *
+ * ПАЛИТРА NOCTURNE, принята брифом владельца 02.09 – заменяет
+ * чёрно-лаймовую от 20.08. Значения взяты из файла дизайн-системы
+ * (`_ds/nocturne-2ad7b764.../styles.css` в пакете макетов), а не
+ * подобраны: макеты требуют пиксель-в-пиксель.
+ *
+ * Устройство файла:
+ *   1) шкалы и роли системы – имена `--color-*`, ими пишутся НОВЫЕ
+ *      экраны, ровно как в макетах;
+ *   2) два сигнальных цвета, которых в системе нет;
+ *   3) псевдонимы `--wb-*` – старая разметка (9000 строк) ссылается на
+ *      них, и переписать её разом нельзя. Псевдоним не создаёт второго
+ *      ЗНАЧЕНИЯ: он ссылается на роль, поэтому страж дублей молчит, а
+ *      правка роли доезжает до старых экранов сама;
+ *   4) ступени текста `--ink-NN` и то, что зависит от темы;
+ *   5) светлая тема – блок `:root[data-theme="light"]` в конце файла.
+ *      Тёмная остаётся по умолчанию; светлую продавец включает сам
+ *      (сайт – «Аккаунт → Настройки», приложение – «Ещё → Аккаунт»),
+ *      атрибут ставит tma/theme.js до первой отрисовки.
+ */
+
+/* ───────────────────────── 1. Система Nocturne ─────────────────── */
+:root {
+  --color-bg: #161826;
+  --color-surface: #232532;
+  --color-text: #e9e9ed;
+  --color-accent: #9184d9;
+  --color-accent-2: #a7a1db;
+  --color-divider: color-mix(in srgb, #e9e9ed 16%, transparent);
+
+  /* Шкалы построены в OKLCH на одной шкале светлоты: одинаковая
+     ступень любой роли совпадает по зрительному весу с другой. */
+  --color-neutral-100: #f3f5fe;
+  --color-neutral-200: #e4e7f5;
+  --color-neutral-300: #cfd3e5;
+  --color-neutral-400: #b2b6ca;
+  --color-neutral-500: #9397ab;
+  --color-neutral-600: #75798c;
+  --color-neutral-700: #595d6c;
+  --color-neutral-800: #3f424d;
+  --color-neutral-900: #292b31;
+
+  --color-accent-100: #f5f4ff;
+  --color-accent-200: #e7e5fe;
+  --color-accent-300: #d2cefd;
+  --color-accent-400: #b5abfc;
+  --color-accent-500: #968ae0;
+  --color-accent-600: #796cbf;
+  --color-accent-700: #5d5294;
+  --color-accent-800: #423a6a;
+  --color-accent-900: #2b2741;
+
+  /* Вторичная шкала. Верхние три ступени совпадают с основной по
+     значению – обе идут к белому, и на светлом конце сходятся. Это
+     свойство системы, а не оплошность: названо в стороже поимённо. */
+  --color-accent-2-100: #f5f4ff;
+  --color-accent-2-200: #e7e5fe;
+  --color-accent-2-300: #d2cefd;
+  --color-accent-2-400: #b5afe8;
+  --color-accent-2-500: #9690c9;
+  --color-accent-2-600: #7972a9;
+  --color-accent-2-700: #5c5783;
+  --color-accent-2-800: #423e5d;
+  --color-accent-2-900: #2b293a;
+
+  /* Насыщенная заливка. В продукте разрешена ровно в двух местах:
+     полоса чисел и финальный блок лендинга. Внутри кабинета не
+     применяется – там ground остаётся приглушённым. */
+  --color-section: #262a60;
+  --color-section-glow: #353b80;
+  --color-section-ghost: #4c5397;
+
+  --font-heading: "Inter", system-ui, sans-serif;
+  --font-heading-weight: 500;
+  --font-body: "Inter", system-ui, sans-serif;
+
+  --space-1: 2.8px;
+  --space-2: 5.6px;
+  --space-3: 8.4px;
+  --space-4: 11.2px;
+  --space-6: 16.8px;
+  --space-8: 22.4px;
+
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 14px;
+  --radius-pill: 999px;
+
+  /* Глубина на тёмном фоне – хайрлайн плюс рассеянная тень, а не
+     мягкое пятно: на #161826 мягкая тень не видна вовсе. */
+  --shadow-sm: 0 0 0 1px #3f424d;
+  --shadow-md: 0 0 0 1px #595d6c, 0 6px 18px rgba(0,0,0,0.55);
+  --shadow-lg: 0 0 0 1px #9397ab, 0 16px 40px rgba(0,0,0,0.65);
+
+/* ─────────────────── 2. Сигнальные цвета (вне системы) ──────────── */
+  /* В Nocturne их нет: система про спокойный интерфейс, а нам надо
+     говорить «дороже цели» и «работаем в убыток». Выведены в OKLCH на
+     светлоте акцента, чтобы не выпадать из палитры по весу.
+     Светлота поднята 05.10 (ветка dark-contrast) до наименьшей, при которой
+     текст не ниже WCAG AA 4.5:1 на фоне, карточке, чипе, подложке акцента
+     16 % и на СВОЕЙ подложке 18 % (метки «платил · истёк», «Токен WB
+     отключён» стоят на ней): была 0.72 / 0.65 / 0.70 – красный на своей
+     подложке давал 3.5:1. Насыщенность и тон прежние. */
+  --sig-warn: oklch(0.73 0.125 78);
+  --sig-bad:  oklch(0.74 0.150 22);
+  /* «Платит» в админке (владелец 21.09: активные – зелёным). Та же насыщенность, тон 150. */
+  --sig-good: oklch(0.71 0.130 150);
+  /* Цвет изменения величины (06.10, пачка №327) – ОДИН на сайте, в приложении, в Ozon и в календаре «до → после»: лучше –
+     акцентом (сигнального «хорошо» в палитре нет), хуже – предупреждением (владелец 23.09: «хуже» не приглушённым и не
+     красным), нейтрально – без цвета. Смысл (что лучше: ДРР вниз, заказы вверх, расход нейтрально) – `CX_СМЫСЛ_ДЕЛЬТЫ`
+     сайта и `СМЫСЛ_ДЕЛЬТЫ` приложения; страж – test_delta_color_one_meaning. Светлая тема – через свои accent-300 и sig-warn. */
+  --delta-good: var(--color-accent-300);
+  --delta-good-bg: color-mix(in srgb, var(--color-accent) 26%, transparent);
+  --delta-bad: var(--sig-warn);
+  --delta-bad-bg: color-mix(in srgb, var(--sig-warn) 12%, transparent);
+
+/* ──────────────── 3. Псевдонимы для старой разметки ─────────────── */
+  /* Разметка кабинета ссылается на эти имена в тысячах мест. Пока
+     экраны переезжают на макеты по одному, псевдонимы держат старые
+     живыми – и меняются вместе с ролью, а не отдельно от неё. */
+  --wb-bg: var(--color-bg);
+  --wb-card: var(--color-surface);
+  /* Плитка внутри карточки рисуется на фоне ЭКРАНА, а не на своей
+     поверхности: так глубина читается через светлоту, без теней.
+     Проверено по макету – 27 вхождений против 16 у дорожки. */
+  --wb-tile: var(--color-bg);
+  --wb-chip: var(--color-neutral-900);
+  --wb-accent-soft: var(--color-neutral-900);
+  --wb-border: var(--color-divider);
+  --wb-text: var(--color-text);
+  --wb-text-secondary: var(--ink-62);
+  --wb-text-muted: var(--ink-45);
+  --wb-text-placeholder: var(--ink-30);
+  --wb-accent: var(--color-accent);
+  --wb-accent-deep: var(--color-accent-700);
+  --wb-accent-pressed: var(--color-accent-600);
+  /* Текст НА акценте. Остаётся чёрным и на фиолетовом: контраст
+     чёрного 6.51:1 против белого 3.23:1 – посчитано, а не выбрано по
+     привычке ставить белый на фиолетовый. В макетах первичная кнопка
+     вообще контурная, так что заливок с текстом почти не осталось. */
+  --wb-accent-text: #000000;
+  --wb-accent-muted: color-mix(in srgb, var(--color-accent) 18%, transparent);
+  --wb-amber: var(--sig-warn);
+  --wb-amber-icon: var(--sig-warn);
+  --wb-amber-bg: color-mix(in srgb, var(--sig-warn) 16%, transparent);
+  --wb-warning: var(--sig-warn);
+  --wb-red: var(--sig-bad);
+  --wb-red-bg: color-mix(in srgb, var(--sig-bad) 14%, transparent);
+  /* Фирменный цвет самого Wildberries – не наш и не меняется. */
+  --wb-brand: #CB11AB;
+  --chart-sales: var(--color-accent);
+  /* Вторая линия графика обязана отличаться от первой – иначе
+     сравнивать нечего. Берём сигнальный янтарь, он и так в палитре. */
+  --chart-spend: var(--sig-warn);
+  --chart-grid: color-mix(in srgb, var(--color-text) 8%, transparent);
+
+  /* Шкала размеров: в Nocturne её нет, остаётся наша. */
+  --fs-display: 56px;
+  --fs-h1: 28px;
+  --fs-h2: 20px;
+  --fs-tile: 32px;
+  --fs-body: 15px;
+  --fs-body-sm: 13px;
+  --fs-label: 12px;
+  --radius-card: var(--radius-lg);
+  --radius-tile: var(--radius-md);
+  --radius-chip: var(--radius-md);
+
+  /* ── Типографика раздела «Продвижение» ──
+     Шкала из индекса дизайн-системы: десять ступеней. Ступени N2/T1 и
+     L1/T2 отличаются ВЕСОМ, а не размером – 15px и 13px берутся из
+     общих --fs-body и --fs-body-sm, а вес называет ступень. */
+  --fs-n0-pr: 44px;
+  --fs-h1-pr: 24px;
+  --fs-n1-pr: 22px;
+  --fs-h2-pr: 17px;
+  --fs-l2-pr: 11px;
+  --fw-n2-pr: 600;
+  --fw-strong-pr: 600;
+  --fw-l1-pr: 500;
+  --fw-t1-pr: 500;
+  --fw-t2-pr: 400;
+
+  /* Дорожка полос: по ней видно, докуда полоса НЕ доросла. Была нейтраль
+     900 – на карточке 1.07:1, дорожки не видно. С 05.10 (dark-contrast,
+     четвёртый круг) – доля текста, выведенная, а не подобранная: НАИБОЛЬШАЯ
+     целая доля, при которой заливка акцентом к самой дорожке не ниже 3:1 на
+     карточке (WCAG 1.4.11): 15 % → 3.07:1, дорожка к карточке 1.53:1.
+     Разделитель (16 %, третий круг) давал заливке 2.97:1 – ниже порога.
+     Страж – test_dark_contrast. */
+  --wb-track: color-mix(in srgb, var(--color-text) 15%, transparent);
+  --pr-line: color-mix(in srgb, var(--color-text) 8%, transparent);
+  --pr-dim62: var(--ink-62);
+  /* «Едва заметный» – отдельная ступень 42%, не путать с приглушённым 45%. */
+  --pr-dim42: var(--ink-42);
+
+/* ─────────────── 4. Ступени текста и то, что зависит от темы ─────────────── */
+  /* Приглушённый текст – доля цвета текста. Процент жил прямо в правилах
+     (`color: color-mix(... var(--color-text) 45%, transparent)`, 340 мест) –
+     тема его поменять не могла. Имя ступени – прежняя доля, значение у
+     каждой темы своё, не ниже 4.5:1 (светлая – раздел 5). Новые места
+     пишутся токеном; старую запись меняет probes/theme_ink_codemod.py,
+     страж – test_light_theme.
+     Тёмная (05.10, ветка dark-contrast): нижние ступени давали 2.1–4.8:1 на
+     карточке – ниже WCAG AA (755 мест на снимках). Выведено, а не подобрано:
+     нижняя ступень (25) – 60 %, наименьшая доля, при которой текст не ниже
+     4.5:1 на фоне, карточке, чипе и подложках акцента и янтаря 16 % (худшая –
+     янтарь, нужно 59.4 %); ступени ниже 78 растянуты на 60…78 % линейно,
+     d → 60 + (d − 25)·18/53, порядок прежний; 78–85 и сам текст – прежние
+     (они и так выше AA). Числа контраста считает test_dark_contrast. */
+  --ink-25: color-mix(in srgb, var(--color-text) 60%, transparent);
+  --ink-28: color-mix(in srgb, var(--color-text) 61%, transparent);
+  --ink-30: color-mix(in srgb, var(--color-text) 61.7%, transparent);
+  --ink-32: color-mix(in srgb, var(--color-text) 62.4%, transparent);
+  --ink-34: color-mix(in srgb, var(--color-text) 63.1%, transparent);
+  --ink-35: color-mix(in srgb, var(--color-text) 63.4%, transparent);
+  --ink-38: color-mix(in srgb, var(--color-text) 64.4%, transparent);
+  --ink-40: color-mix(in srgb, var(--color-text) 65.1%, transparent);
+  --ink-42: color-mix(in srgb, var(--color-text) 65.8%, transparent);
+  --ink-45: color-mix(in srgb, var(--color-text) 66.8%, transparent);
+  --ink-48: color-mix(in srgb, var(--color-text) 67.8%, transparent);
+  --ink-50: color-mix(in srgb, var(--color-text) 68.5%, transparent);
+  --ink-52: color-mix(in srgb, var(--color-text) 69.2%, transparent);
+  --ink-55: color-mix(in srgb, var(--color-text) 70.2%, transparent);
+  --ink-58: color-mix(in srgb, var(--color-text) 71.2%, transparent);
+  --ink-60: color-mix(in srgb, var(--color-text) 71.9%, transparent);
+  --ink-62: color-mix(in srgb, var(--color-text) 72.6%, transparent);
+  --ink-68: color-mix(in srgb, var(--color-text) 74.6%, transparent);
+  --ink-70: color-mix(in srgb, var(--color-text) 75.3%, transparent);
+  --ink-72: color-mix(in srgb, var(--color-text) 76%, transparent);
+  --ink-78: color-mix(in srgb, var(--color-text) 78%, transparent);
+  --ink-80: color-mix(in srgb, var(--color-text) 80%, transparent);
+  --ink-82: color-mix(in srgb, var(--color-text) 82%, transparent);
+  --ink-85: color-mix(in srgb, var(--color-text) 85%, transparent);
+
+  /* Яркий текст чисел старой разметки: был вписан `#fff` в 15 правил – на
+     белой карточке светлой темы он исчезал. В тёмной – тот же белый. */
+  --wb-text-strong: #ffffff;
+  /* Подсветка строки под пальцем и под курсором: была вписана белым с
+     прозрачностью – на светлом фоне не видна. */
+  --wb-press: rgba(255, 255, 255, 0.05);
+  --wb-hover: rgba(255, 255, 255, 0.03);
+  /* Фон вокруг колонки кабинета на широком экране: у сайта – свой
+     (был вписан в `html`), у приложения v2 – фон, затемнённый на 22 %. */
+  --wb-backdrop: #0D0E17;
+  --color-backdrop: color-mix(in srgb, var(--color-bg) 78%, black);
+  /* Системные поля ввода и полосы прокрутки браузера – в тон теме. */
+  --ui-scheme: dark;
+
+  /* Графика и элементы управления (05.10, скептик светлой темы). Столбики, заливки полос, ступени воронки и
+     тепловой карты брали ступени шкалы акцента напрямую – в светлой теме шкала обратная, и столбик расхода
+     (accent-800) становился #e7e5fe на белом, 1.2:1. Здесь у графики свои имена; в обеих темах – не ниже 3:1
+     к фону и карточке (WCAG 1.4.11), светлая – раздел 5.
+     Тёмная (05.10, ветка dark-contrast): столбик расхода (800) давал 1.5:1, столбики и заливки 700 – 2.2:1.
+     Нижняя ступень – 600 системы (3.4:1 на карточке, 3.2:1 на чипе), выше – та же шкала между 600 и 500 с шагом
+     30 %, порядок прежний: 800 < 700 < 600 < 500 < 400 < 300. Выделенный столбик (день, «сегодня») – акцент,
+     он ярче 800–600, как и был. 500–300 – прежние ступени.
+     Подложки с текстом (кружок магазина, метка) остаются на ступенях шкалы: там важен контраст текста. */
+  --chart-a800: var(--color-accent-600);
+  --chart-a700: color-mix(in srgb, var(--color-accent-500) 30%, var(--color-accent-600));
+  --chart-a600: color-mix(in srgb, var(--color-accent-500) 60%, var(--color-accent-600));
+  --chart-a500: var(--color-accent-500);
+  --chart-a400: var(--color-accent-400);
+  --chart-a300: var(--color-accent-300);
+  /* Тепловая карта: уровни 1–3 (4 – акцент, 0 – дорожка). Яркость клетки и есть значение – WCAG 1.4.11
+     такую графику не судит («color gradients that represent a measurement, such as heat maps», Understanding
+     1.4.11). С 05.10 дорожка стала светлее, и уровни подняты, чтобы шли по порядку от неё к акценту: 1 – 700 на
+     четверть к 800
+     (2.0:1), 2 – середина 600 и 700 (2.8:1), 3 – 600 (3.4:1), 4 – акцент (4.7:1). Не ярче светлой темы
+     (её уровни 2.1 / 3.0 / 4.5:1 – страж test_light_theme). */
+  --chart-heat-1: color-mix(in srgb, var(--color-accent-700) 75%, var(--color-accent-800));
+  --chart-heat-2: color-mix(in srgb, var(--color-accent-600) 50%, var(--color-accent-700));
+  --chart-heat-3: var(--color-accent-600);
+  /* Нейтральная отметка графика: вторая линия (расход, показы), её точки и легенда, кольцо события журнала. */
+  --chart-n500: var(--color-neutral-500);
+  /* Вторая дорожка (пустые деления ритма и шагов, полоса лимита) – как в master, нейтраль 800: на карточке 1.52:1,
+     на фоне экрана 1.76:1, акцент к ней 3.10:1. Третий круг переводил её на разделитель – на фоне экрана он бледнее
+     (1.55:1), и деления подключения (.ob-bars, стоят на фоне) стали хуже master. */
+  --wb-track-2: var(--color-neutral-800);
+  /* Кружок выключенного тумблера; выключенный тумблер iPhone, рамка флажка, точка «простаивает». */
+  --ui-knob: var(--color-neutral-500);
+  /* Рамка флажка, точка «простаивает», выключенный тумблер iPhone: была нейтраль 700 (2.3:1 на карточке) –
+     с 05.10 нейтраль 600, 3.5:1 (как в светлой: #75798c). */
+  --ui-off: var(--color-neutral-600);
+  /* Обводка невыбранной радиокнопки режима – была цветом разделителя: 1.6:1 в тёмной, 1.34:1 в светлой, кружок не
+     виден. С 05.10 и в тёмной – нейтраль 600, 3.5:1. */
+  --ui-ring: var(--color-neutral-600);
+  /* Точка «автопилот не ведёт» в шапке блока автопилота на странице кампании сайта (.cp-pulse). Была смесью 25 %
+     цвета текста прямо в правиле – мимо токенов, в тёмной 2.0:1 на карточке. С 05.10 в тёмной – та же нейтраль 600,
+     что у точки «простаивает» в v2 (.pulse.off), 3.5:1. */
+  --ui-idle: var(--ui-off);
+  /* Серая точка состояния (строка кампании узкого сайта .pm-dot, раздел «Аккаунта» .wa-dot) – графика, а не текст:
+     залитая ступенью текста (--ink-30 / --ink-28), с подъёмом ступеней 05.10 она стала 5.7:1 – ярче точки «ведётся»
+     акцентом (4.7:1). В тёмной – та же нейтраль 600, что у точки «простаивает» (3.5:1); в светлой – прежние ступени. */
+  --dot-30: var(--ui-off);
+  --dot-28: var(--ui-off);
+
+  /* Графика, бывшая смесью прямо в правиле (четвёртый круг dark-contrast): тема её не меняла, и в тёмной она была
+     ниже порога. Имя – прежняя доля (как у --ink-NN) или прежний токен, значение у каждой темы своё; светлая –
+     прежнее значение правила (раздел 5, страж test_dark_contrast).
+     --track-10, --track-12 – дорожки и пустые деления (сайт: полоса мастера стратегии .cp-w5-bar, деления мастера
+       Ozon .cp-w-bar i, срок подписки .ac-bar; v2: полоса мастера .wiz5-bar, деления мастера Ozon .wiz-seg): было
+       10–12 % текста, на карточке 1.32–1.40:1 – бледнее общей дорожки; в тёмной – общая дорожка;
+     --guide-30, --guide-38 – линия наведения графика (.cp-guide сайта, .plot .guide v2): в тёмной – 38 %, наименьшая
+       целая доля не ниже 3:1 к карточке (3.07:1; у сайта было 30 %, 2.43:1);
+     --nosale-30 – день «нет продаж» в полосе ДРР по дням v2 (.drrstrip i.nosale): в тёмной – 58 % янтаря, наименьшая
+       целая доля не ниже 3:1 к карточке (было 30 %, 1.75:1);
+     --accent-80 – заливка ступени воронки узкого сайта (.e-step-fill), ширина – конверсия: в тёмной – сам акцент
+       (80 % к дорожке давали 2.50:1, акцент – 3.07:1);
+     --fill-a600 – заливка на дорожке, бывшая ступенью графики 600: позиция кластера (.cl-pos-fill, слой кампании
+       узкого сайта) и конец градиента полосы мастера стратегии (.cp-w5-bar i, v2 .wiz5-bar i) – там, где заливка
+       встречает дорожку: в тёмной – акцент (3.07:1 к дорожке; --chart-a600 давал 2.83:1, на master к невидимой
+       дорожке позиция была 3.17:1);
+     --fill-70 – прозрачность заливки «позиция далеко» (.cl-pos-fill.far, красный): в тёмной 1 (к дорожке 4.0:1;
+       .7 давала 2.7:1);
+     --zone-a800 – затенённая зона топ-3 на дорожке позиции (.cl-pos-top3): в тёмной – ступень 700 (к дорожке
+       1.46:1 на карточке и 1.73:1 на фоне, на master к невидимой дорожке 1.38:1; ступень 800 к новой дорожке –
+       1.04:1, зоны не видно). Ниже 3:1 – названное исключение test_dark_contrast: состояние «в топ-3 или нет»
+       написано под дорожкой словами и числом позиции у запроса;
+     --fill-top3 – заливка позиции «в зоне топ-3» (.cl-pos-fill.in-top3): она кончается на зоне, а не на дорожке, и
+       акцент к зоне (ступень 700) давал 2.10:1 – на master (зона – ступень 800) было 3.18:1. В тёмной – ближайшая к
+       акценту ступень шкалы светлее него, при которой заливка к зоне не ниже 3:1: 400 (3.29:1; 500 – 2.26:1);
+     --guide-divider – линия наведения графика запроса Озона на сайте (.ozc-guide): была разделителем прямо в правиле,
+       в тёмной 1.58:1 к карточке – бледнее остальных линий наведения; в тёмной – та же доля, что у них (--guide-38). */
+  --track-10: var(--wb-track);
+  --track-12: var(--wb-track);
+  --guide-38: color-mix(in srgb, var(--color-text) 38%, transparent);
+  --guide-30: var(--guide-38);
+  --nosale-30: color-mix(in srgb, var(--sig-warn) 58%, transparent);
+  --accent-80: var(--color-accent);
+  --fill-a600: var(--color-accent);
+  --fill-70: 1;
+  --zone-a800: var(--color-accent-700);
+  --fill-top3: var(--color-accent-400);
+  --guide-divider: var(--guide-38);
+  /* Значки, приглушённые числом прямо в правиле (четвёртый круг): прозрачность ложилась на цвет текста строки, и
+     значок падал ниже 3:1 – «отключить нельзя» в «Уведомлениях» (.wa-lock, .35 – 2.8:1), копирование номера
+     (.e-copy-i, .5 – 2.7:1), заглушка фото (.wg-thumb .ic, .3 – 2.5:1), стрелка сортировки (.cx-sort .ic), стрелка
+     кнопки меню (.cp-menu-wrap .cx-btn .ic:last-child), стрелка поставки v2 (.sup-open .sup-car). Имя – прежнее
+     число; в тёмной – наименьшая прозрачность, при которой значок цвета нижней ступени текста (--ink-25) не ниже
+     3:1 на фоне, карточке и чипе: .64; в светлой – прежние числа. */
+  --icon-50: .64;
+  --icon-30: var(--icon-50);
+  --icon-35: var(--icon-50);
+  --icon-45: var(--icon-50);
+  --icon-60: var(--icon-50);
+
+  /* Приглушение прозрачностью (05.10). Было числом в правилах – тема его не меняла, и в светлой подписи нижнего
+     меню давали 1.45:1. Две семьи:
+     --fade-NN – одна надпись основного цвета (вкладка меню, метка): в светлой – доля как у ступени --ink-NN;
+     --dim-NN  – строка, карточка или чип с разными подписями внутри (кампания на паузе, пустой фильтр): в
+                 светлой не приглушается – подписи внутри уже на нижней ступени AA, любая прозрачность роняет их
+                 ниже 4.5:1; состояние строки называет её метка («на паузе в WB», «завершена»).
+     Выключенные (:disabled) и неактивные (cursor: default) – число, их WCAG не судит; страж – test_light_theme.
+     Тёмная (05.10, ветка dark-contrast): --dim-NN – 1, как в светлой: строка на паузе в WB, завершённая, неактивная
+     кампания Озона, пустой фильтр не приглушаются, состояние называет метка строки (решение по вопросу владельцу,
+     вариант 2: приглушение роняло подписи в строке до 2.1–4.1:1, 161 место на снимках); --fade-NN – не ниже AA:
+       --fade-42 – значок нижнего меню сайта; подпись под ним теперь приглушается один раз – цветом нижней
+                   ступени текста (--ink-25), не прозрачностью дважды (.42² = .18, 1.7:1). Значок – той же доли,
+                   60 %: значок и подпись одного тона, как задумано;
+       --fade-55 – метка «проба истекла» (нейтраль 100 на нейтрали 800): .55 давала 4.05:1, .62 – 4.7:1;
+       --fade-80 – число в чипе журнала: прежнее, ступень под ним поднята. */
+  --fade-42: .6;
+  --fade-55: .62;
+  --fade-80: .8;
+  --dim-35: 1;
+  --dim-42: 1;
+  --dim-45: 1;
+  --dim-50: 1;
+  --dim-55: 1;
+  --dim-62: 1;
+  --dim-70: 1;
+
+  /* «Календарь событий» (05.10, tma/calendar.css): линии графика – семь мест, цвет закреплён за местом (как у WB); пары
+     2↔4 и 3↔5 различаются ещё и рисунком линии. События – цвет по группе: цена (действие продавца), наличие, реклама;
+     СПП и правки ставок – нейтральный. Контраст линий к карточке #232532 – от 3.4:1. Значок и текст на заливке цветом
+     события – --wb-accent-text (как текст на заливке акцента). */
+  --kal-s1: #3987e5;
+  --kal-s2: #d95926;
+  --kal-s3: #199e70;
+  --kal-s4: #c98500;
+  --kal-s5: #d55181;
+  --kal-s6: #8a63d2;
+  --kal-s7: #3bb3a0;
+  --kal-e-price: #a397f0;
+  --kal-e-stock: #4fb6c8;
+  --kal-e-ads: #e2ad55;
+  --kal-e-wb: #a3a7ba;
+}
+
+/* ───────────── 6. Лендинг (31.10, «продающий» редизайн) ───────────── */
+/* Палитра нового кабинета v3 (Olive, tma/v3/tokens.css: «жемчуг и камень» + глубокая олива), которую владелец
+   принял 31.10, – для продающей страницы `/`. Своё имя `--lp-*`: кабинет v2 и сайт их не используют, v3 пока живёт
+   рядом со своим файлом. У лендинга одна тема – светлая с тёмными «ночными» полосами (тон знака «Ночной»),
+   поэтому светлая тема кабинета эти имена не перекрашивает (test_light_theme, НЕ_ПЕРЕКРАШИВАЮТСЯ). */
+:root {
+  --lp-page: #F5F5F2;
+  --lp-surface: #FCFCFA;
+  --lp-sunk: #EBECE8;
+  --lp-line: #DCDED7;
+  --lp-line-2: #C7CAC1;
+  --lp-ink: #242622;
+  --lp-ink-2: #666A63;
+  --lp-ink-3: #8C9088;
+  --lp-olive: #4D5A2C;
+  --lp-olive-deep: #414C24;
+  --lp-olive-soft: #E7EADB;
+  --lp-olive-ink: #F8F9F3;
+  --lp-sage: #A9B38A;
+  --lp-clay: #93562A;
+  --lp-clay-soft: #F3E7D9;
+  --lp-night: #1B1D19;
+  --lp-night-2: #262923;
+  --lp-lime: #C5D08F;
+}
+
+/* ───────────────────── 5. Светлая тема (05.10) ───────────────────── */
+/* Просьба владельца: «людям с астигматизмом» – светлый фон и тёмный
+   текст. Включает продавец сам; выбор хранит tma/theme.js.
+   Как выведено, а не подобрано:
+   • роли: фон – светлый серо-лиловый, карточка – белая (глубина та же:
+     карточка светлее фона), текст – цвет фона тёмной темы #161826;
+   • шкалы – те же значения системы Nocturne В ОБРАТНОМ ПОРЯДКЕ: ступень
+     N светлой = ступень 1000−N тёмной. Смысл ступени сохраняется –
+     100 «дальше всего от фона» (текст на подложке), 900 «рядом с фоном»
+     (подложка чипа, дорожка полосы). Одно исключение – accent-400: в
+     обратной шкале это #796cbf, 4.4:1 на белом, ниже AA для текста
+     ссылок; взят на той же оси OKLCH светлее на шаг до 5.1:1 на фоне;
+   • акцент – accent-700 системы #5d5294: 6.8:1 на белом, белый текст на
+     нём – тоже 6.8:1 (на тёмной был чёрный);
+   • сигнальные – та же насыщенность и тон, светлота OKLCH снижена до
+     AA на собственной подложке 18 % поверх фона;
+   • ступени текста: доля d% тёмной темы → 64 + (d − 25)·36/75 % – порядок
+     ступеней тот же, нижняя (64 %) даёт 4.8:1 на фоне, карточке, чипе и
+     подложках акцента и янтаря. Числа контраста считает test_light_theme. */
+:root[data-theme="light"] {
+  --color-bg: #eef0f6;
+  --color-surface: #ffffff;
+  --color-text: #161826;
+  --color-accent: #5d5294;
+  --color-accent-2: #5c5783;
+  --color-divider: color-mix(in srgb, #161826 14%, transparent);
+
+  --color-neutral-100: #292b31;
+  --color-neutral-200: #3f424d;
+  --color-neutral-300: #595d6c;
+  --color-neutral-400: #75798c;
+  --color-neutral-500: #9397ab;
+  --color-neutral-600: #b2b6ca;
+  --color-neutral-700: #cfd3e5;
+  --color-neutral-800: #e4e7f5;
+  --color-neutral-900: #f3f5fe;
+
+  --color-accent-100: #2b2741;
+  --color-accent-200: #423a6a;
+  --color-accent-300: #5d5294;
+  --color-accent-400: #685aab;
+  --color-accent-500: #968ae0;
+  --color-accent-600: #b5abfc;
+  --color-accent-700: #d2cefd;
+  --color-accent-800: #e7e5fe;
+  --color-accent-900: #f5f4ff;
+
+  --color-accent-2-100: #2b293a;
+  --color-accent-2-200: #423e5d;
+  --color-accent-2-300: #5c5783;
+  --color-accent-2-400: #7972a9;
+  --color-accent-2-500: #9690c9;
+  --color-accent-2-600: #b5afe8;
+  --color-accent-2-700: #d2cefd;
+  --color-accent-2-800: #e7e5fe;
+  --color-accent-2-900: #f5f4ff;
+
+  /* Хайрлайны – те же ступени обратной шкалы (800, 700, 500), что у
+     тёмной; рассеянная тень – от цвета текста и втрое слабее: чёрная
+     тень на светлом фоне читается грязным пятном. */
+  --shadow-sm: 0 0 0 1px #e4e7f5;
+  --shadow-md: 0 0 0 1px #cfd3e5, 0 6px 18px rgba(22, 24, 38, 0.10);
+  --shadow-lg: 0 0 0 1px #9397ab, 0 16px 40px rgba(22, 24, 38, 0.16);
+
+  --sig-warn: oklch(0.47 0.125 78);
+  --sig-bad:  oklch(0.47 0.150 22);
+  --sig-good: oklch(0.45 0.130 150);
+
+  --wb-accent-text: #ffffff;
+
+  --ink-25: color-mix(in srgb, var(--color-text) 64%, transparent);
+  --ink-28: color-mix(in srgb, var(--color-text) 65%, transparent);
+  --ink-30: color-mix(in srgb, var(--color-text) 66%, transparent);
+  --ink-32: color-mix(in srgb, var(--color-text) 67%, transparent);
+  --ink-34: color-mix(in srgb, var(--color-text) 68%, transparent);
+  --ink-35: color-mix(in srgb, var(--color-text) 69%, transparent);
+  --ink-38: color-mix(in srgb, var(--color-text) 70%, transparent);
+  --ink-40: color-mix(in srgb, var(--color-text) 71%, transparent);
+  --ink-42: color-mix(in srgb, var(--color-text) 72%, transparent);
+  --ink-45: color-mix(in srgb, var(--color-text) 74%, transparent);
+  --ink-48: color-mix(in srgb, var(--color-text) 75%, transparent);
+  --ink-50: color-mix(in srgb, var(--color-text) 76%, transparent);
+  --ink-52: color-mix(in srgb, var(--color-text) 77%, transparent);
+  --ink-55: color-mix(in srgb, var(--color-text) 78%, transparent);
+  --ink-58: color-mix(in srgb, var(--color-text) 80%, transparent);
+  --ink-60: color-mix(in srgb, var(--color-text) 81%, transparent);
+  --ink-62: color-mix(in srgb, var(--color-text) 82%, transparent);
+  --ink-68: color-mix(in srgb, var(--color-text) 85%, transparent);
+  --ink-70: color-mix(in srgb, var(--color-text) 86%, transparent);
+  --ink-72: color-mix(in srgb, var(--color-text) 87%, transparent);
+  --ink-78: color-mix(in srgb, var(--color-text) 89%, transparent);
+  --ink-80: color-mix(in srgb, var(--color-text) 90%, transparent);
+  --ink-82: color-mix(in srgb, var(--color-text) 91%, transparent);
+  --ink-85: color-mix(in srgb, var(--color-text) 93%, transparent);
+
+  --wb-text-strong: var(--color-text);
+  --wb-press: rgba(22, 24, 38, 0.05);
+  --wb-hover: rgba(22, 24, 38, 0.03);
+  --wb-backdrop: #dfe2eb;
+  --color-backdrop: #dfe2eb;
+  --ui-scheme: light;
+
+  /* Нажатая кнопка-акцент с белым текстом: на тёмной – ступень светлее акцента, на светлой – темнее (10:1). */
+  --wb-accent-pressed: var(--color-accent-200);
+
+  /* Графика – значения системы Nocturne (тёмной шкалы), а не обратной: обратные 800–500 светлее 3:1. Порядок
+     тёмной сохраняется – чем выше ступень, тем дальше от фона: 800 – середина 500 и 600 (3.6:1 на белом,
+     3.2:1 на фоне), 700 – #796cbf, 600 – шаг светлой 400, 500 – акцент, 400 и 300 – 200 и 100 светлой.
+     Тепловая карта – ступени 400–600 тёмной: уровни различаются так же, как в тёмной, нижний не бледнее её. */
+  --chart-a800: color-mix(in srgb, #968ae0 50%, #796cbf);
+  --chart-a700: #796cbf;
+  --chart-a600: #685aab;
+  --chart-a500: #5d5294;
+  --chart-a400: #423a6a;
+  --chart-a300: #2b2741;
+  --chart-heat-1: #b5abfc;
+  --chart-heat-2: #968ae0;
+  --chart-heat-3: #796cbf;
+  --chart-n500: #75798c;
+  /* Дорожки – видны как разделитель (та же доля текста): обратная нейтраль 900 на белом – 1.09:1, не видна. */
+  --wb-track: var(--color-divider);
+  --wb-track-2: var(--color-divider);
+  /* Кружок и выключенный тумблер, рамка флажка – нейтраль 600 тёмной шкалы: 4.3:1 на белом, 3:1 к дорожке. */
+  --ui-knob: #75798c;
+  --ui-off: #75798c;
+  --ui-ring: #75798c;
+  /* Точка «автопилот не ведёт» (.cp-pulse) – как в master: смесь 25 % цвета текста (светлую эта ветка не меняет). */
+  --ui-idle: color-mix(in srgb, var(--color-text) 25%, transparent);
+  /* Точки и графика, бывшие ступенью текста или смесью прямо в правиле (четвёртый круг dark-contrast) – в светлой
+     ровно прежние значения правил (--guide-38 светлая не переопределяет: та же смесь 38 % её цвета текста). */
+  --dot-30: var(--ink-30);
+  --dot-28: var(--ink-28);
+  --track-10: color-mix(in srgb, var(--color-text) 10%, transparent);
+  --track-12: color-mix(in srgb, var(--color-text) 12%, transparent);
+  --guide-30: color-mix(in srgb, var(--color-text) 30%, transparent);
+  --nosale-30: color-mix(in srgb, var(--sig-warn) 30%, transparent);
+  --accent-80: color-mix(in srgb, var(--color-accent) 80%, transparent);
+  --fill-a600: var(--chart-a600);
+  --fill-70: .7;
+  --zone-a800: var(--color-accent-800);
+  --fill-top3: var(--color-accent);
+  --guide-divider: var(--color-divider);
+  --icon-50: .5;
+  --icon-30: .3;
+  --icon-35: .35;
+  --icon-45: .45;
+  --icon-60: .6;
+
+  /* Приглушение: одна надпись – доля как у ступени --ink-NN этой темы; строка и карточка – без приглушения.
+     --fade-42 – значок нижнего меню сайта, .8. До 05.10 правило `.e-nav-btn span` приглушало и обёртку, и подпись
+     в ней (.8² = .64); теперь подпись – цветом --ink-25 (64 % этой темы), значок – .8: вид светлой прежний. */
+  --fade-42: .8;
+  --fade-55: .78;
+  --fade-80: .9;
+  --dim-35: 1;
+  --dim-42: 1;
+  --dim-45: 1;
+  --dim-50: 1;
+  --dim-55: 1;
+  --dim-62: 1;
+  --dim-70: 1;
+
+  /* «Календарь событий»: те же тона темнее – не ниже 4.1:1 к белой карточке и фону (линии и значки событий). */
+  --kal-s1: #2b6fc4;
+  --kal-s2: #c24a1b;
+  --kal-s3: #157e5a;
+  --kal-s4: #9a6600;
+  --kal-s5: #bf3d6c;
+  --kal-s6: #7550c2;
+  --kal-s7: #1f7f72;
+  --kal-e-price: #6a5bc4;
+  --kal-e-stock: #1f7e8f;
+  --kal-e-ads: #94620f;
+  --kal-e-wb: #666a7d;
+}
+</style>
+<style>
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    font-family: 'Inter', system-ui, sans-serif;
+    background: var(--lp-page);
+    color: var(--lp-ink);
+    color-scheme: light;
+    line-height: 1.6;
+    font-size: 16px;
+  }
+
+  .container {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 0 20px;
+  }
+
+  a { color: var(--lp-olive); }
+
+  /* ---------- шапка ---------- */
+
+  header {
+    border-bottom: 1px solid var(--lp-line);
+    background: var(--lp-page);
+  }
+
+  .header-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    min-height: 64px;
+  }
+
+  .logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+    font-size: 17px;
+    color: var(--lp-ink);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .logo-mark { width: 28px; height: 28px; border-radius: 22%; display: block; flex: none; }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    text-decoration: none;
+    font-weight: 600;
+    white-space: nowrap;
+    border: 1px solid transparent;
+  }
+
+  .btn-sm {
+    padding: 8px 14px;
+    font-size: 14px;
+  }
+
+  .btn-ghost {
+    color: var(--lp-ink);
+    border-color: var(--lp-line);
+    background: var(--lp-surface);
+  }
+
+  .btn-primary {
+    background: var(--lp-olive);
+    color: var(--lp-olive-ink);
+  }
+
+  /* ---------- документ ---------- */
+
+  main {
+    padding: 40px 0 56px;
+  }
+
+  h1 {
+    font-size: 30px;
+    line-height: 1.25;
+    font-weight: 700;
+    margin: 0 0 12px;
+    letter-spacing: -0.02em;
+  }
+
+  .edition {
+    color: var(--lp-ink-2);
+    font-size: 15px;
+    margin: 0 0 8px;
+  }
+
+  .lead {
+    color: var(--lp-ink-2);
+    font-size: 15px;
+    margin: 0 0 32px;
+  }
+
+  h2 {
+    font-size: 22px;
+    line-height: 1.3;
+    font-weight: 700;
+    margin: 40px 0 14px;
+    letter-spacing: -0.01em;
+    scroll-margin-top: 24px;
+  }
+
+  h3 {
+    font-size: 17px;
+    font-weight: 600;
+    margin: 28px 0 10px;
+    color: var(--lp-ink);
+  }
+
+  p { margin: 0 0 14px; }
+
+  ul, ol { margin: 0 0 14px; padding-left: 22px; }
+  li { margin: 0 0 8px; }
+
+  strong { font-weight: 600; }
+
+  code {
+    font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+    font-size: 0.9em;
+    background: var(--lp-surface);
+    border: 1px solid var(--lp-line);
+    border-radius: 6px;
+    padding: 1px 5px;
+  }
+
+  /* ---------- содержание ---------- */
+
+  .toc {
+    background: var(--lp-surface);
+    border: 1px solid var(--lp-line);
+    border-radius: 14px;
+    padding: 20px 22px;
+    margin: 0 0 12px;
+  }
+
+  .toc h2 {
+    margin: 0 0 12px;
+    font-size: 15px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--lp-ink-3);
+    font-weight: 600;
+  }
+
+  .toc ol {
+    margin: 0;
+    padding-left: 20px;
+    color: var(--lp-ink-2);
+  }
+
+  .toc li { margin: 0 0 6px; }
+
+  .toc a { text-decoration: none; }
+  .toc a:hover { text-decoration: underline; }
+
+  /* ---------- таблицы ---------- */
+
+  .table-wrap {
+    overflow-x: auto;
+    margin: 0 0 18px;
+    border: 1px solid var(--lp-line);
+    border-radius: 12px;
+  }
+
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    min-width: 520px;
+    font-size: 15px;
+  }
+
+  th, td {
+    text-align: left;
+    vertical-align: top;
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--lp-line);
+  }
+
+  th {
+    background: var(--lp-surface);
+    font-weight: 600;
+    color: var(--lp-ink);
+    white-space: nowrap;
+  }
+
+  td { color: var(--lp-ink-2); }
+  td strong { color: var(--lp-ink); }
+
+  tr:last-child th,
+  tr:last-child td { border-bottom: none; }
+
+  /* ---------- выделенный блок ---------- */
+
+  .note {
+    background: var(--lp-surface);
+    border: 1px solid var(--lp-line);
+    border-left: 3px solid var(--lp-olive);
+    border-radius: 12px;
+    padding: 16px 18px;
+    margin: 0 0 18px;
+  }
+
+  .note p:last-child { margin-bottom: 0; }
+
+  .requisites {
+    background: var(--lp-surface);
+    border: 1px solid var(--lp-line);
+    border-radius: 14px;
+    padding: 20px 22px;
+  }
+
+  .requisites p { margin: 0 0 6px; }
+  .requisites p:last-child { margin-bottom: 0; }
+  .requisites .label { color: var(--lp-ink-3); }
+
+  /* ---------- подвал ---------- */
+
+  footer {
+    border-top: 1px solid var(--lp-line);
+    padding: 24px 0 40px;
+    color: var(--lp-ink-3);
+    font-size: 14px;
+  }
+
+  footer a { color: var(--lp-ink-2); }
+
+  @media (max-width: 560px) {
+    h1 { font-size: 25px; }
+    h2 { font-size: 19px; }
+    main { padding: 28px 0 40px; }
+    .logo { font-size: 15px; }
+    .btn-sm { padding: 7px 11px; font-size: 13px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="container header-inner">
+    <a class="logo" href="https://boikommerce.ru/"><img class="logo-mark" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAIAAABt+uBvAAAFDklEQVR42u3aa0xbVRwA8HPbXm7fvNtBy0NgSAZhwAYbuLmBTmQjRsE9E6PTGJ0YNfugZrrP+2BcFmKy+EENyaJDkGjGYMPJEFdGALvKq7ohoDz6pgwo3LbQ64crlwba26qU9Jr//wvnln/PaX/t/d9zzi02OjaMIPwHDwgACIAACIAACIAACIAgAAiAAAiAAAiAAAiAIAAIgAAIgAAIgAAIgCAAKEAIwuelmK2GDk0zj8c/+NiRuBglAK2PpuYv9A90CCH7rPXVF96FU2x9TBnH6cbE9CjUICjSAARAEAAUPpd597LLZJ4yWaasNpOH8vjMcTpJukE6l1p/aPD9eWK8uFilUqFSxqtwQcQWvHJsC36j2N13u/HaZ+5lF3sahSgMYQghiqIwDGNPxgX4yaozu3bu4zaQy+36qumytl8TTDLjEgwQHUUFB4898wqOE1ytQXX1l4LUQQghxiQ4HYRQj7ajrr6WqzWoT9c5qO9jDjPTcvJzS2KjFTwe399TrDMmHsaLiY73l+DxrFjtJq1OMzL+9xd/QN+r7e8qyC3h2Ck2+9B2ofYsSS7Rh3sKDp6qfmMT+7/S8EmvrpNui4SSc+9clMuiuXSK/dyvYXSU8arjz762uf2feO71uNhtdHuJdGgH7nKsBs3MWpj2kUMn+Xz+JpcGgaDy0Im14WZMHAOyewGlJmWEYojUpEymbbNbOAbkdq3NeogIUSiGEArFa5NMNwlLDe4vNfqHe767cUUYIayqPB0wubW94U73zWRV2qnqGpk00mfO3Lz9y28uT06P799bXl5Wzd7h/dHBb1vqnC5n1eEXs7N2heM3qK2jyWozThrGf+xqYc90LC7cbG9ccMwN39f9MtTjL+3eYLf+gW7eMdva/jVJLrL32aFpnjL8YbUZ2zqawvQUM1um6IbBNMmeabEZKIqi20bzRMAOKYoyW6YDjW4I2CHUoP9LkVbGq5jlqFKh9p+WuLo4wxQKFeeBmPcccLEpEorLy56XSuQ7MvPysvf4S8vLKc7avlMmiaooOyYkREGOHr5XMaasrP5li4qyoxVlR9lz5LLoMy998E9Hh3kQZ+dBclmUxWZCCEXKo4LJX3DM6QbuzjvmWHJkEnl+bolELAtudANCSCaNDlOgovzS67euIoQK8w/03esMmH/p0/P0W2KPOz1t77/1ccC0wrzHfx/XI4T27i4NU6CnSquKCg5ERBBikVQ30MU8vuJZ3pg8v/AwGB2EkME0sbi0IBZJ1z2+srLWLc7HiwufyM0uWl52R8pjwrcGRUXG0u/E++Jt8jXHk0kjWXYOvWObQrVRByFkNE965agRQhKxbHN1Qrjlqk5IXVsx9GvSUh7dmHPu7YvTxj9dbra7HQROJCQk+/yX9253kiqdY3vSqsRHmHZn9w1FXOL+4qfX5eA4kZK0/d/1f1tzXdPzvc/PgxtACYqk7KyCoV+19GFj8+f6EV1O1m72TfuAQW/aDwz10r8koiM3u0ixOudGHLov5nSSF2rP2metIZ2nxMYo33vzI4IQcm8tRhDCmpfPJ6vTQzdEijqj5vSHodPZilvPHsrT/tO1llv13lflzdi0xw8/ebx0XyUP43H+3jxCiCSXxiZ+Gxkbnpgc/S9SfIEgWZ2ekbojNTkz4PKVS0CwHwRAAAQBQAAEQAAEQAAEQAAEAUAABEAABEAABEAABAFAAARAAARAAARAAARAEAAEQKGIvwB4ArpNjpJdngAAAABJRU5ErkJggg==" alt="" width="28" height="28"> boikommerce</a>
+    <div class="header-actions">
+      <a class="btn btn-ghost btn-sm" href="https://boikommerce.ru/login">Войти</a>
+      <a class="btn btn-primary btn-sm" href="https://t.me/boikoplus_bot" target="_blank" rel="noopener">Telegram</a>
+    </div>
+  </div>
+</header>
+
+<main>
+<div class="container">
+
+  <h1>Политика обработки персональных данных сервиса Boikommerce</h1>
+  <p class="edition">Редакция от 15 декабря 2026 года</p>
+  <p class="edition">1 ноября 2026 года сервис BoikoPlus переименован в Boikommerce; адрес сайта, бот и условия – прежние.</p><!-- rebrand: keep -->
+  <p class="lead">Адрес этой страницы: <a href="https://boikoplus.ru/privacy">https://boikoplus.ru/privacy</a></p>
+
+  <nav class="toc">
+    <h2>Содержание</h2>
+    <ol>
+      <li><a href="#p1">Кто обрабатывает данные</a></li>
+      <li><a href="#p2">Кого касается эта политика</a></li>
+      <li><a href="#p3">Какие данные о вас собираются</a></li>
+      <li><a href="#p4">Коммерческие данные вашего магазина</a></li>
+      <li><a href="#p5">Как хранятся ключи доступа</a></li>
+      <li><a href="#p6">Зачем обрабатываются данные (цели)</a></li>
+      <li><a href="#p7">Основание обработки</a></li>
+      <li><a href="#p8">Кому передаются данные</a></li>
+      <li><a href="#p9">Где физически хранятся данные</a></li>
+      <li><a href="#p10">Сколько данных хранится</a></li>
+      <li><a href="#p11">Ваши права</a></li>
+      <li><a href="#p12">Как данные защищаются</a></li>
+      <li><a href="#p13">Дети</a></li>
+      <li><a href="#p14">Изменения политики</a></li>
+      <li><a href="#p15">Реквизиты оператора</a></li>
+    </ol>
+  </nav>
+
+  <h2 id="p1">1. Кто обрабатывает данные</h2>
+
+  <p>Оператор персональных данных – индивидуальный предприниматель <strong>Бойко Михаил Геннадиевич</strong>, ОГРНИП <strong>326774600904971</strong>, ИНН <strong>602724026740</strong>,
+  налогоплательщик налога на профессиональный доход.</p>
+
+  <p>Сервис: сайт <strong>boikoplus.ru</strong>, Telegram-бот
+  <strong>@boikoplus_bot</strong>.</p>
+
+  <p>Обращения по вопросам обработки персональных данных принимаются
+  по электронной почте <a href="mailto:boikoplus@yandex.ru">boikoplus@yandex.ru</a> либо через Telegram-бот
+  <a href="https://t.me/boikoplus_bot" target="_blank" rel="noopener">https://t.me/boikoplus_bot</a>.</p>
+
+  <h2 id="p2">2. Кого касается эта политика</h2>
+
+  <p>Политика касается продавцов маркетплейсов Wildberries и Ozon, которые пользуются
+  сервисом, и сотрудников, которых продавец пригласил в свой кабинет.</p>
+
+  <h2 id="p3">3. Какие данные о вас собираются</h2>
+
+  <p>Ниже – исчерпывающий перечень по состоянию сервиса на дату этой редакции.</p>
+
+  <h3>3.1. Данные из Telegram (собираются автоматически при первом входе)</h3>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Что</th><th>Зачем</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Числовой идентификатор Telegram</td>
+          <td>Это и есть идентификатор вашего кабинета в сервисе. Без него нельзя отличить один кабинет от другого</td>
+        </tr>
+        <tr>
+          <td>Имя пользователя (@username), если оно у вас есть</td>
+          <td>Чтобы владелец кабинета видел, кого он пригласил и кому отзывает доступ</td>
+        </tr>
+        <tr>
+          <td>Имя из профиля Telegram</td>
+          <td>То же самое: у части пользователей @username отсутствует, и без имени в списке сотрудников был бы только голый номер</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>3.1а. Данные из Яндекса (если вы входите через Яндекс ID)</h3>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Что</th><th>Зачем</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Постоянный идентификатор аккаунта Яндекса</td>
+          <td>Чтобы узнать вас при следующем входе и открыть ваш кабинет</td>
+        </tr>
+        <tr>
+          <td>Логин и имя из аккаунта Яндекса</td>
+          <td>Чтобы показать в кабинете, кто вошёл, как имя из Telegram</td>
+        </tr>
+        <tr>
+          <td>Адрес почты аккаунта Яндекса</td>
+          <td>Чтобы показать, какой аккаунт Яндекса привязан к кабинету</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>3.2. Данные, которые вы передаёте сами</h3>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Что</th><th>Когда</th><th>Зачем</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Номер телефона</td>
+          <td>Один раз, перед первой оплатой, кнопкой «Поделиться номером». Вводить вручную не нужно</td>
+          <td>Только чтобы связаться с вами, если с оплатой что-то пойдёт не так. В платёжный сервис номер не передаётся: чек оператор формирует отдельно в приложении «Мой налог»</td>
+        </tr>
+        <tr>
+          <td>Фотография профиля</td>
+          <td>По желанию, если вы загрузили свой аватар в кабинете</td>
+          <td>Отображение вашего аватара в интерфейсе. Изображение уменьшается в вашем браузере примерно до 128×128 точек и сохраняется прямо в базе данных как закодированная строка. Если аватар не загружен, показываются инициалы</td>
+        </tr>
+        <tr>
+          <td>Ключи доступа к вашим кабинетам продавца: Токен WB (Wildberries), ключи Seller API и Performance API (Ozon)</td>
+          <td>При подключении магазина</td>
+          <td>Единственный способ читать статистику и управлять ставками. Хранение – см. раздел 5</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>3.3. Данные, которые появляются при оплате</h3>
+
+  <p>Идентификатор платежа в системе ЮKassa, сумма, тариф, статус платежа, дата
+  подтверждения, отметка о том, что чек зарегистрирован в «Мой налог».</p>
+
+  <p>Если вы пришли по приглашению или приглашаете других, сохраняются: кто вас
+  пригласил (продавец или партнёр сервиса), кого пригласили вы, начисления и
+  списания бонусных баллов.</p>
+
+  <p><strong>Данные банковской карты сервис не получает и не хранит.</strong>
+  Оплата целиком происходит на стороне ЮKassa.</p>
+
+  <h3>3.4. Данные о доступе сотрудников</h3>
+
+  <p>Если вы пригласили сотрудника в свой кабинет, сохраняются: числовой
+  идентификатор его Telegram, связь «сотрудник → владелец кабинета», дата
+  приглашения, время последнего захода (обновляется не чаще раза в час), а
+  также одноразовые коды приглашения и коды входа с сайта.</p>
+
+  <h3>3.4а. Данные из вашего обращения по электронной почте</h3>
+
+  <p>Если вы пишете на <a href="mailto:boikoplus@yandex.ru">boikoplus@yandex.ru</a>, сервис получает и хранит адрес вашей
+  электронной почты, имя отправителя, если оно указано в письме, и само
+  содержание обращения. Письма лежат в почтовом ящике сервиса у
+  провайдера (Яндекс) – то есть вне базы данных сервиса.</p>
+
+  <p>Отдельного срока хранения переписки нет: письма остаются в ящике.
+  Вы можете попросить удалить вашу переписку – см. раздел 11.</p>
+
+  <h3>3.4б. Заявки из кабинета</h3>
+
+  <p>Если вы отправляете заявку из кабинета, сохраняются её тема и текст,
+  фотография – если вы её приложили, – экран, кампания и версия приложения, с
+  которых отправлена заявка, числовой идентификатор автора и ответ Исполнителя.
+  Текст заявки пересылается Исполнителю сообщением в Telegram. Заявки хранятся
+  вместе с данными кабинета (раздел 10).</p>
+
+  <h3>3.4в. Вопросы боту</h3>
+
+  <p>Если вы пишете боту вопрос – командой /ask или просто текстом, – текст
+  вопроса и сводка по кампаниям вашего кабинета (названия, статусы, режимы,
+  последние известные расход, заказы и позиция) использует ИИ-консультант, чтобы
+  подготовить ответ. Для ответа используется обезличенный текст: из
+  вопроса и сводки заранее удаляются имена, телефоны, адреса почты, ИНН, ОГРН и
+  ОГРНИП, номера карт и счетов, ник Telegram, названия магазина и организации,
+  номера кабинета. Ваш идентификатор Telegram, ключи доступа и контакты не
+  передаются. Ответ готовит модель ИИ Claude компании Anthropic PBC (США): ей
+  передаётся обезличенный текст вопроса и сводки, это трансграничная передача.
+  Вопрос, сводка и ответ хранятся на сервере сервиса в России
+  <strong>90 дней</strong> со дня вопроса, после чего удаляются автоматически.</p>
+
+  <h3>3.4г. Варианты ответов на отзывы и подсказки Автопилота</h3>
+
+  <p>Вариант ответа на отзыв покупателя и подсказки помощника Автопилота тоже готовит
+  модель ИИ Claude компании Anthropic PBC (США). Ей передаются текст отзыва, номера
+  кампаний и товаров. Паспортные данные, ваш идентификатор Telegram, ключи доступа и
+  контакты не передаются. Это трансграничная передача.</p>
+
+  <h3 id="cookies">3.5. Технические записи</h3>
+
+  <ul>
+    <li>Файлы cookie – две служебные. Cookie сессии (<code>boikoplus_session</code>)
+    ставится при входе через сайт, она подписана и живёт 30 дней. Cookie приглашения
+    (<code>bp_invite</code>) ставится, когда вы открываете ссылку приглашения
+    продавца или партнёра: в ней номер пригласившего продавца или код партнёра, чтобы
+    показать вам цену по приглашению; живёт 90 дней. На публичных страницах сайта
+    (главная, «Новости», сравнения, коммерческое предложение) и на странице входа работает Яндекс Метрика,
+    только если вы нажали «Принять» в плашке внизу страницы. Яндекс (ООО «Яндекс») обрабатывает эти данные
+    по нашему поручению, чтобы мы видели статистику посещений сайта. Метрика ставит свои cookie и
+    записывает действия на странице (Вебвизор), чтобы мы видели, откуда приходят продавцы и как работает
+    наша реклама. Нажали «Отказаться» – счётчик не загружается. Выбор хранится в браузере; изменить его
+    можно, удалив данные сайта в настройках браузера. На странице входа Метрика считает только посещение и нажатие
+    кнопки входа, без записи действий и без параметров адреса. В кабинете счётчика нет: если вы дали
+    согласие на сайте, в момент подключения магазина загружается код Метрики и передаёт отметку
+    «магазин подключён» вместе с адресом страницы подключения, без данных магазина и Токена WB. Отключить Метрику можно также блокировщиком
+    в браузере; правила Яндекса – yandex.ru/legal/metrica_termsofuse.</li>
+    <li>В хранилище браузера кабинет держит только настройки интерфейса –
+    например, выбранную площадку и отметку о просмотренном обучении, – и ваш выбор
+    в плашке Яндекс Метрики.</li>
+    <li>Журналы веб-сервера, которые содержат IP-адрес, время запроса и адрес
+    страницы – обычная техническая запись любого сайта. Срок хранения журналов –
+    не более <strong>90 дней</strong>.</li>
+    <li>Журнал бота фиксирует только числовой идентификатор отправителя и название
+    команды. <strong>Текст сообщений не записывается</strong> – это сделано
+    специально: продавцы присылают боту ключ доступа обычным сообщением, и он не
+    должен попадать в журналы. Вопрос боту в журнал тоже не попадает: он хранится
+    отдельно и 90 дней (см. 3.4в).</li>
+  </ul>
+
+  <h3 id="ext">3.5а. Расширение Boikommerce для браузера Chrome</h3>
+
+  <p>Расширение работает, только если вы сами установили его и вставили код подключения из кабинета
+  («Мой кабинет» → «Расширение для браузера»). Без кода оно ничего не отправляет.</p>
+
+  <ul>
+    <li><b>Код подключения</b> хранится в браузере, в памяти самого расширения; страницам Wildberries он не
+    передаётся. На сервере хранится только его хеш, срок действия – 180 дней. Отозвать код можно в кабинете в
+    любой момент: расширение с ним перестаёт работать сразу.</li>
+    <li><b>Что расширение читает.</b> Расширение видит то же, что любой покупатель на открытых страницах
+    Wildberries: выдачу, карточки товаров и витрины продавцов. Работает только на сайте www.wildberries.ru и читает только
+    ответы каталога, которые страница Wildberries уже загрузила сама. Из них берутся: артикул, название, бренд, продавец, цена до скидки и цена
+    покупателя, рейтинг, число оценок, число фото, срок доставки, место в выдаче, отметка рекламы; ещё – поисковый запрос,
+    номер страницы, сортировка и номер региона доставки из адреса запроса каталога. У ваших товаров и товаров,
+    за которыми вы следите, – адрес главного фото и его отпечаток: 64 бита яркости, по которым видно, что фото
+    сменилось.</li>
+    <li><b>Чего расширение не читает:</b> ваши логин и пароль, cookie, личный кабинет продавца и покупателя,
+    корзину, заказы, адреса, платёжные данные, переписку, историю браузера и другие сайты. Своих запросов к
+    Wildberries расширение не делает, кроме автоснимков выдачи.</li>
+    <li><b>Автоснимки выдачи.</b> Раз в час, пока открыт браузер, расширение само открывает в фоновой вкладке поиск
+    Wildberries по запросам вашего кабинета и берёт из ответа те же сведения, что выше. Витрины продавцов из этой выдачи
+    оно тоже само открывает в фоновой вкладке. По ценам с этих страниц сервис считает скидку WB (СПП) для вас и других
+    продавцов. Ваш кабинет при этом никому не виден. Ничего на странице расширение не нажимает и никуда не входит.
+    Автоснимки выключаются в окне расширения.</li>
+    <li><b>Куда уходят данные.</b> Только на сервер Boikommerce (boikommerce.ru, прежний адрес – boikoplus.ru), к
+    вашему кабинету; снимки выдачи и витрин, кроме того, – в общую базу снимков выдачи (см. ниже). Ещё
+    расширение отправляет отметки «следить за конкурентом», которые вы ставите сами, и служебный сигнал:
+    узнало ли оно ответ каталога, плюс номер своей версии. Рекламным сетям, сервисам аналитики и другим третьим лицам
+    эти данные не передаются и не продаются; исключение – общая база снимков выдачи: её без привязки к вашему кабинету
+    видят другие продавцы Boikommerce.</li>
+    <li id="ext-share"><b>Общая база снимков выдачи.</b> Снимки публичной выдачи и витрин продавцов Wildberries (сведения, которые видит
+    любой покупатель: место в выдаче и отметка рекламы, название, бренд и продавец товара, цена и цена до скидки,
+    рейтинг, число оценок, число фото и срок доставки товаров по поисковому запросу; артикул и фото товара, время
+    снимка и регион доставки, для которого показана выдача) могут показываться другим продавцам Boikommerce в разделе «Конкуренты» – только по их собственным запросам и без привязки к вашему кабинету:
+    кто снял выдачу, ваш кабинет и код подключения не показываются. Цены с витрин другим продавцам не показываются, по ним
+    только считается СПП.</li>
+    <li><b>Зачем.</b> Чтобы показать вам на странице Wildberries и в кабинете место вашего товара в выдаче,
+    соседей, изменения у конкурентов, за которыми вы следите, и смену главного фото ваших товаров (раздел «А/Б
+    обложек»), а другим продавцам сервиса – общую выдачу по их запросам. Для других целей
+    данные не используются.</li>
+    <li><b>Срок хранения.</b> Снимки выдачи, карточек и витрин удаляются через 30 дней. Суточная сводка по ним (место, цена,
+    рейтинг и число оценок товаров по запросу за день) хранится 400 дней, чтобы сравнивать с прошлым годом, и удаляется
+    вместе с кабинетом. Отметки слежения хранятся, пока вы их не снимете.</li>
+  </ul>
+
+  <h3>3.6. Чего сервис НЕ собирает</h3>
+
+  <ul>
+    <li>паспортные данные, адрес регистрации, сведения о состоянии здоровья и любые
+    специальные категории персональных данных;</li>
+    <li>данные банковских карт;</li>
+    <li>пароли от кабинетов Wildberries и Ozon (сервис работает только по ключам
+    доступа API, логин и пароль от маркетплейса ему не нужны и не запрашиваются);</li>
+    <li>содержимое ваших переписок с покупателями, Wildberries и третьими лицами. Текст сообщений, которые вы пишете боту, тоже не записывается (см. 3.5). Исключение одно и очевидное: письмо, которое вы прислали на почту сервиса, – это ваше обращение, и оно сохраняется (см. 3.4а).</li>
+  </ul>
+
+  <h2 id="p4">4. Коммерческие данные вашего магазина</h2>
+
+  <p>Это не персональные данные, но вы вправе знать, что именно хранится. С
+  помощью ваших ключей доступа сервис получает от Wildberries и Ozon и хранит у
+  себя:</p>
+
+  <ul>
+    <li>рекламные кампании, их настройки и ставки;</li>
+    <li>статистику показов, кликов, заказов, расхода – по кампаниям, товарам,
+    поисковым запросам, по дням;</li>
+    <li>сведения о заказах, продажах, выплатах и удержаниях из финансового отчёта;</li>
+    <li>остатки на складах, цены товаров, заявки на поставку, частотность поисковых
+    запросов;</li>
+    <li>себестоимость товара – если вы её ввели сами;</li>
+    <li>ваши настройки: режимы и стратегии кампаний, лимиты, правила
+    автопополнения и правила цены.</li>
+  </ul>
+
+  <p>Отдельно: сервис сохраняет обезличенные сведения по каждой проданной единице
+  товара, включая город или регион доставки, склад, сумму и исход покупки
+  (продана, не выкуплена, в пути). <strong>Имён, адресов, телефонов и любых
+  контактов покупателей сервис не получает и не хранит</strong> – Wildberries их
+  через используемые интерфейсы не передаёт.</p>
+
+  <p>Эти данные видит владелец кабинета и приглашённые им сотрудники.
+  Сотрудник видит и может менять всё то же, что и владелец, кроме приглашения и
+  отзыва сотрудников – это может только владелец кабинета.</p>
+
+  <p>Исполнитель может просматривать ваш кабинет в режиме только чтения – чтобы
+  отвечать на обращения и проверять работу сервиса. Изменить что-либо в кабинете
+  в этом режиме нельзя.</p>
+
+  <h2 id="p5">5. Как хранятся ключи доступа</h2>
+
+  <p>Отдельный раздел, потому что это самое чувствительное, что вы передаёте.
+  Правила одни для Токена WB и для ключей Ozon.</p>
+
+  <ul>
+    <li>Ключ <strong>шифруется</strong> перед записью в базу данных (библиотека
+    <code>cryptography</code>, схема Fernet – симметричное шифрование AES с
+    проверкой подлинности каждого сообщения).</li>
+    <li>Ключ шифрования хранится <strong>в переменных окружения
+    сервера</strong>, не в коде и не в системе контроля версий; его копия входит
+    в зашифрованную резервную копию (раздел 9).</li>
+    <li>Рядом с зашифрованным ключом хранится его «отпечаток» – необратимая подпись
+    HMAC-SHA256. Она нужна, чтобы узнать уже подключённый ключ, ни разу его не
+    расшифровывая (например, чтобы не завести второй кабинет на тот же магазин).
+    Восстановить сам ключ из отпечатка нельзя.</li>
+    <li>В расшифрованном виде ключ существует только в оперативной памяти в момент
+    обращения к маркетплейсу.</li>
+    <li>Вы можете в любой момент отозвать ключ в кабинете продавца Wildberries или
+    Ozon – после этого сервис теряет доступ к вашему кабинету.</li>
+  </ul>
+
+  <h2 id="p6">6. Зачем обрабатываются данные (цели)</h2>
+
+  <ol>
+    <li>Предоставление самой услуги: показ аналитики и автоматическое управление
+    ставками в вашем рекламном кабинете.</li>
+    <li>Приём оплаты и подтверждение доступа к сервису.</li>
+    <li>Уведомления, связанные с услугой: например, что ключ перестал работать,
+    что кампания остановлена или поставлена на паузу по дневному лимиту, что бюджет
+    или товар заканчивается, что доступ скоро истечёт.</li>
+    <li>Поддержка, ответы на заявки и на вопросы боту, связь по вопросам оплаты.</li>
+    <li>Программа приглашений: цена по приглашению, начисление и списание
+    бонусных баллов.</li>
+    <li>Техническое обеспечение работы, поиск и устранение неисправностей.</li>
+    <li>Сообщения о скидках и новостях сервиса в Telegram-боте: личные скидки и
+    промокоды на оплату и короткие новости о новых возможностях – по согласию из
+    оферты (раздел 14). Отказаться можно в любой момент: «Мой кабинет» →
+    «Уведомления в Telegram» → выключить «Личные скидки и новости сервиса».</li>
+  </ol>
+
+  <p>Других рекламных рассылок нет, профилирования в рекламных целях нет. Данные не
+  продаются и не передаются для маркетинга третьих лиц.</p>
+
+  <h2 id="p7">7. Основание обработки</h2>
+
+  <ul>
+    <li>Ваше согласие на обработку персональных данных, данное отдельным документом
+    (<a href="https://boikoplus.ru/consent">https://boikoplus.ru/consent</a>) –
+    кнопкой «Даю согласие» в кабинете или в боте. Без него сервис не принимает
+    ключи доступа.</li>
+    <li>Исполнение договора, стороной которого вы являетесь.</li>
+    <li>Для сообщений о скидках и новостях – ваше согласие, данное принятием оферты;
+    отзывается переключателем «Личные скидки и новости сервиса» в кабинете.</li>
+    <li>Исполнение обязанностей оператора, установленных законом (в том числе
+    налоговых – для сведений об оплате).</li>
+  </ul>
+
+  <h2 id="p8">8. Кому передаются данные</h2>
+
+  <p>Сервис работает со следующими внешними системами. Передаётся только то, без
+  чего соответствующая функция невозможна.</p>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Кому</th><th>Что передаётся</th><th>Зачем</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Wildberries</strong><br>(<code>advert-api</code>,
+          <code>statistics-api</code>, <code>seller-analytics-api</code>,
+          <code>common-api</code>, <code>finance-api</code>,
+          <code>content-api</code>, <code>discounts-prices-api</code>,
+          <code>dp-calendar-api</code>, <code>supplies-api</code>,
+          <code>marketplace-api</code>, <code>feedbacks-api</code> .wildberries.ru)</td>
+          <td>Ваш Токен WB, идентификаторы кампаний и товаров, новые значения
+          ставок, минус-фразы, суммы пополнения бюджета, команды паузы и запуска
+          кампании</td>
+          <td>Чтение данных и управление рекламой в вашем кабинете, проверка прав
+          Токена WB</td>
+        </tr>
+        <tr>
+          <td><strong>Ozon</strong><br>(<code>api-seller.ozon.ru</code>,
+          <code>api-performance.ozon.ru</code>)</td>
+          <td>Ваши ключи Ozon, идентификаторы кампаний и товаров</td>
+          <td>Чтение данных вашего кабинета Ozon</td>
+        </tr>
+        <tr>
+          <td><strong>Яндекс</strong><br>(Яндекс.Почта, yandex.ru)</td>
+          <td>Адрес вашей электронной почты и содержание письма – если вы
+          написали на boikoplus@yandex.ru</td>
+          <td>Приём обращений и ответ на них. Письма хранятся у провайдера,
+          а не в базе сервиса. Ключи доступа по почте не передаются – они
+          вводятся только в Telegram-боте или в кабинете</td>
+        </tr>
+        <tr>
+          <td><strong>Яндекс</strong><br>(Яндекс Метрика, mc.yandex.ru)</td>
+          <td>Только с вашего согласия в плашке на сайте: посещения публичных страниц и страницы входа,
+          нажатия кнопок входа, запись действий на публичных страницах (Вебвизор), cookie Метрики, IP-адрес и
+          сведения о браузере; из кабинета – только отметка «магазин подключён»</td>
+          <td>Статистика посещений сайта и оценка рекламы (раздел 3.5)</td>
+        </tr>
+        <tr>
+          <td><strong>Яндекс</strong><br>(Яндекс ID, login.yandex.ru)</td>
+          <td>Ничего не передаётся: при входе через Яндекс ID сервис получает от Яндекса идентификатор,
+          логин, имя и почту аккаунта (раздел 3.1а)</td>
+          <td>Вход в кабинет</td>
+        </tr>
+        <tr>
+          <td><strong>Хостинг</strong><br>(ООО «Таймвэб» и VDSina, Москва)</td>
+          <td>Все данные сервиса: основной сервер – Timeweb, запасной сервер с копией базы – VDSina</td>
+          <td>Размещение сервера, резервные копии, работа сайта при сбое основного сервера</td>
+        </tr>
+        <tr>
+          <td><strong>Anthropic PBC</strong><br>(США, модель ИИ Claude)</td>
+          <td>Обезличенный текст вопроса боту и сводка по кампаниям, текст отзыва покупателя, номера
+          кампаний и товаров; без паспортных данных, идентификатора Telegram, ключей доступа и
+          контактов</td>
+          <td>Подготовка ответов и рекомендаций (разделы 3.4в и 3.4г). Это трансграничная передача
+          в США</td>
+        </tr>
+        <tr>
+          <td><strong>Telegram</strong><br>(api.telegram.org)</td>
+          <td>Текст уведомлений и ваш идентификатор Telegram; текст ваших заявок
+          из кабинета – Исполнителю</td>
+          <td>Доставка сообщений бота. Соединение с Telegram идёт через промежуточный
+          сервер, размещённый за пределами России, поскольку прямой доступ к Telegram
+          из России ограничен</td>
+        </tr>
+        <tr>
+          <td><strong>ЮKassa</strong><br>(api.yookassa.ru)</td>
+          <td>Сумма, описание платежа, служебные метки</td>
+          <td>Приём оплаты. Данные вашей карты обрабатывает ЮKassa, сервису они не
+          передаются</td>
+        </tr>
+        <tr>
+          <td><strong>Другие продавцы Boikommerce</strong><br>(раздел «Конкуренты» кабинета)</td>
+          <td>Снимки публичной выдачи Wildberries из расширения: место в выдаче и отметка рекламы, название, бренд и
+          продавец товара, цена и цена до скидки, рейтинг, число оценок, число фото и срок доставки товаров по
+          поисковому запросу; артикул и фото товара, время снимка и регион доставки, для которого показана выдача – без
+          указания, кто снял выдачу, без кабинета и кода подключения</td>
+          <td>Общая база снимков выдачи (<a href="#ext-share">п. 3.5а</a>): выдача по их собственным запросам</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p>Государственным органам данные передаются только по основаниям,
+  установленным законом.</p>
+
+  <h2 id="p9">9. Где физически хранятся данные</h2>
+
+  <p><strong>Основная база данных</strong> размещена на сервере в
+  <strong>Москве</strong> (хостинг Timeweb, Российская Федерация).</p>
+
+  <p><strong>Резервные копии.</strong> Раз в сутки создаётся копия базы данных, она
+  <strong>шифруется</strong> (AES-256), после чего передаётся по защищённому каналу
+  на запасной сервер, расположенный в <strong>Москве</strong> (хостинг VDSina,
+  Российская Федерация). Там хранятся последние 10 копий, более старые удаляются
+  автоматически. Кроме того, раз в час на основном сервере в Москве создаётся
+  локальная копия базы, тоже зашифрованная; хранятся последние 48 таких копий.
+  Запасной сервер также держит копию базы, которая обновляется постоянно, чтобы
+  сайт работал при сбое основного сервера.</p>
+
+  <p><strong>Переписка.</strong> Письма, присланные на почту сервиса, хранятся
+  в почтовом ящике у провайдера (Яндекс), а не в базе данных сервиса.</p>
+
+  <div class="note">
+    <p>Фактическое положение дел: основная база данных и все её копии находятся на
+    серверах в Москве. Суточные копии хранятся только в зашифрованном виде, ключ
+    шифрования хранится отдельно от них.</p>
+  </div>
+
+  <h2 id="p10">10. Сколько данных хранится</h2>
+
+  <p>Пока вы пользуетесь сервисом – всё время использования.</p>
+
+  <p>После отключения магазина и прекращения подписки данные кабинета хранятся
+  <strong>90 дней</strong>, после чего удаляются. Документы по оплатам хранятся
+  <strong>3 года</strong> – в течение срока исковой давности. Вопросы боту вместе
+  со сводкой и ответом хранятся <strong>90 дней</strong> со дня вопроса.</p>
+
+  <p>Сведения об оплате хранятся также в течение срока, установленного налоговым
+  законодательством.</p>
+
+  <p>Как устроено сейчас, честно: при отключении магазина запись о ключе доступа не
+  удаляется, а помечается недействительной – история решений и статистики
+  сохраняется.</p>
+
+  <h2 id="p11">11. Ваши права</h2>
+
+  <p>Вы вправе:</p>
+
+  <ul>
+    <li>получить сведения о том, какие ваши данные обрабатываются;</li>
+    <li>потребовать уточнить неточные данные;</li>
+    <li>отозвать согласие на обработку;</li>
+    <li>потребовать удалить ваши данные;</li>
+    <li>обжаловать действия оператора в Роскомнадзоре или в суде.</li>
+  </ul>
+
+  <p>Как воспользоваться: направьте обращение по электронной почте
+  <a href="mailto:boikoplus@yandex.ru">boikoplus@yandex.ru</a> либо через Telegram-бот
+  <a href="https://t.me/boikoplus_bot" target="_blank" rel="noopener">https://t.me/boikoplus_bot</a>.
+  Срок ответа – <strong>10 рабочих дней</strong> (срок, установленный Федеральным
+  законом № 152-ФЗ).</p>
+
+  <p>Что можно сделать самостоятельно, прямо сейчас, без обращения:</p>
+
+  <ul>
+    <li>удалить свой аватар в кабинете;</li>
+    <li>отозвать доступ приглашённого сотрудника;</li>
+    <li>отозвать согласие на обработку персональных данных командой
+    <code>/consent_revoke</code> в боте;</li>
+    <li>отозвать ключ доступа в кабинете продавца Wildberries или Ozon – сервис сразу
+    теряет доступ к вашему магазину.</li>
+  </ul>
+
+  <p><strong>Отзыв согласия и удаление данных означают прекращение оказания
+  услуги:</strong> без ключа доступа и данных о вашем кабинете сервис технически
+  не может работать.</p>
+
+  <h2 id="p12">12. Как данные защищаются</h2>
+
+  <ul>
+    <li>Ключи доступа Wildberries и Ozon хранятся в зашифрованном виде (раздел 5).</li>
+    <li>Сайт работает только по защищённому протоколу HTTPS.</li>
+    <li>Вход подтверждается через Telegram или Яндекс ID; сессия сайта подписана криптографически,
+    срок жизни – 30 дней.</li>
+    <li>Данные Telegram Mini App проверяются подписью по официальной схеме
+    Telegram.</li>
+    <li>Уведомления платёжного сервиса перепроверяются прямым запросом к ЮKassa:
+    телу входящего уведомления сервис не доверяет.</li>
+    <li>Встроенная техническая документация API закрыта от посторонних.</li>
+    <li>Резервные копии шифруются перед выгрузкой, пароль шифрования хранится только
+    на сервере.</li>
+    <li>Текст сообщений боту в журналы не записывается.</li>
+  </ul>
+
+  <p>Абсолютной защиты не существует. Если произойдёт утечка, затрагивающая ваши
+  данные, оператор уведомит вас и Роскомнадзор в порядке, установленном
+  законом.</p>
+
+  <h2 id="p13">13. Дети</h2>
+
+  <p>Сервис предназначен для предпринимательской деятельности и не рассчитан на лиц
+  младше 18 лет. Данные несовершеннолетних осознанно не собираются.</p>
+
+  <h2 id="p14">14. Изменения политики</h2>
+
+  <p>Новая редакция публикуется по адресу
+  <a href="https://boikoplus.ru/privacy">https://boikoplus.ru/privacy</a> и
+  действует с момента публикации на этой странице.</p>
+
+  <p>Отдельных уведомлений об изменениях политики оператор не рассылает – актуальная редакция и её дата всегда на этой странице.</p>
+
+  <h2 id="p15">15. Реквизиты оператора</h2>
+
+  <div class="requisites">
+    <p><strong>Индивидуальный предприниматель Бойко Михаил Геннадиевич</strong></p>
+    <p><span class="label">ОГРНИП:</span> 326774600904971</p>
+    <p><span class="label">ИНН:</span> 602724026740</p>
+    <p><span class="label">Налоговый режим:</span> налог на профессиональный доход</p>
+    <p><span class="label">Адрес:</span> 108811, Россия, г. Москва, поселение Московский, г. Московский, 3-й мкр., д. 10, кв. 173</p>
+    <p><span class="label">Сайт:</span> boikoplus.ru</p>
+    <p><span class="label">Telegram-бот:</span> @boikoplus_bot</p>
+    <p><span class="label">Электронная почта:</span> <a href="mailto:boikoplus@yandex.ru">boikoplus@yandex.ru</a></p>
+    <p><span class="label">Контакт по вопросам персональных данных:</span>
+    <a href="mailto:boikoplus@yandex.ru">boikoplus@yandex.ru</a> либо <a href="https://t.me/boikoplus_bot" target="_blank" rel="noopener">https://t.me/boikoplus_bot</a></p>
+    <p><span class="label">Публичная оферта:</span>
+    <a href="https://boikoplus.ru/oferta">https://boikoplus.ru/oferta</a></p>
+  </div>
+
+</div>
+</main>
+
+<footer>
+  <div class="container">© Boikommerce – управление рекламой на Wildberries и Ozon · <a href="https://t.me/boikoplus_bot" target="_blank" rel="noopener">t.me/boikoplus_bot</a> · <a href="mailto:boikoplus@yandex.ru">boikoplus@yandex.ru</a> · <a href="https://boikommerce.ru/oferta">Публичная оферта</a></div>
+</footer>
+
+</body>
+</html>
